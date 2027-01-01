@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoL Matchup Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #c8aa6e;
+      --gold-bright: #f0d78c;
+      --bg: #070b12;
+      --card: #0f1624;
+      --accent: #3b82f6;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 100% 60% at 50% -30%, rgba(200,170,110,.18), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(59,130,246,.08), transparent),
+        radial-gradient(ellipse 50% 30% at 0% 100%, rgba(168,85,247,.05), transparent);
+      color: #e2e8f0;
+    }
+    .diff-easy { background: linear-gradient(135deg, #14532d, #166534); color: #bbf7d0; border: 1px solid #22c55e55; box-shadow: 0 0 12px #22c55e22; }
+    .diff-medium { background: linear-gradient(135deg, #713f12, #854d0e); color: #fef08a; border: 1px solid #eab30855; box-shadow: 0 0 12px #eab30822; }
+    .diff-hard { background: linear-gradient(135deg, #7f1d1d, #991b1b); color: #fecaca; border: 1px solid #ef444455; box-shadow: 0 0 12px #ef444422; }
+    .diff-extreme { background: linear-gradient(135deg, #450a0a, #7f1d1d); color: #fca5a5; border: 1px solid #dc262655; box-shadow: 0 0 16px #dc262644; }
+    .card {
+      background: linear-gradient(165deg, #121826, #0c111c);
+      border: 1px solid #1e293b;
+      transition: all .2s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent, rgba(200,170,110,.04));
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .card:hover {
+      border-color: #c8aa6e88;
+      box-shadow: 0 12px 40px -12px rgba(200,170,110,.35), 0 0 0 1px #c8aa6e33;
+      transform: translateY(-3px);
+    }
+    .card:hover::before { opacity: 1; }
+    .champ-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      border: 2px solid #c8aa6e66; object-fit: cover; background: #1e293b;
+      box-shadow: 0 0 8px #c8aa6e33;
+    }
+    .champ-icon-lg {
+      width: 60px; height: 60px; border-radius: 12px;
+      border: 2.5px solid #c8aa6eaa; object-fit: cover; background: #1e293b;
+      box-shadow: 0 0 16px #c8aa6e44;
+    }
+    .pill {
+      background: #141b27; border: 1px solid #243044; transition: all .15s;
+    }
+    .pill:hover, .pill.active {
+      background: rgba(200,170,110,.18);
+      border-color: var(--gold);
+      color: #f0e6d2;
+      box-shadow: 0 0 12px #c8aa6e22;
+    }
+    .gold { color: var(--gold); }
+    .gold-bright { color: var(--gold-bright); }
+    .label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #64748b; font-weight: 700; }
+    .lane-badge {
+      font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 3px 8px;
+      border-radius: 6px; background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #94a3b8; border: 1px solid #334155;
+    }
+    .search:focus {
+      border-color: #c8aa6eaa;
+      box-shadow: 0 0 0 4px #c8aa6e22, 0 0 20px #c8aa6e11;
+    }
+    .tab-btn {
+      transition: all .15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(200,170,110,.2), rgba(200,170,110,.08));
+      color: var(--gold-bright);
+      border-color: #c8aa6e88;
+      box-shadow: 0 0 16px #c8aa6e22;
+    }
+    .tab-btn:hover:not(.active) { color: #e2e8f0; background: rgba(255,255,255,.04); }
+    .modal-bg { background: rgba(0,0,0,.7); backdrop-filter: blur(8px); }
+    .modal {
+      background: linear-gradient(180deg, #121826, #0c111c);
+      border: 1px solid #2a3548;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 25px 80px -20px rgba(0,0,0,.8), 0 0 0 1px #c8aa6e22;
+    }
+    .link-btn {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid #334155;
+      transition: all .15s;
+    }
+    .link-btn:hover {
+      border-color: #c8aa6e66;
+      background: rgba(200,170,110,.1);
+      box-shadow: 0 0 12px #c8aa6e22;
+    }
+    .guide-card {
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      background: linear-gradient(145deg, #121826, #0c111c);
+      box-shadow: 0 4px 20px -8px rgba(0,0,0,.5);
+    }
+    .lane-diagram {
+      background: linear-gradient(135deg, #0a0e17, #0f1624);
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .tower { width: 32px; height: 44px; border-radius: 6px 6px 3px 3px; display: flex; align-items: flex-end; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+    .tower.blue { background: linear-gradient(#3b82f6, #1e3a8a); color: #bfdbfe; box-shadow: 0 0 8px #3b82f644; }
+    .tower.red { background: linear-gradient(#ef4444, #7f1d1d); color: #fecaca; box-shadow: 0 0 8px #ef444444; }
+    .minis { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; max-width: 180px; }
+    .mini { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+    .mini.b { background: #60a5fa; box-shadow: 0 0 3px #60a5fa88; }
+    .mini.r { background: #f87171; box-shadow: 0 0 3px #f8717188; }
+    .mini.big { width: 13px; height: 13px; }
+    .lane-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+    header {
+      background: linear-gradient(180deg, rgba(15,22,36,.95), rgba(7,11,18,.9));
+      border-bottom: 1px solid #1e293b;
+      backdrop-filter: blur(12px);
+    }
+    .skin-card {
+      transition: all .2s;
+    }
+    .skin-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px -12px rgba(200,170,110,.4);
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen">
+
+<header class="sticky top-0 z-40 border-b border-slate-800/70" style="background:rgba(7,11,18,.92);backdrop-filter:blur(14px)">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row gap-3 items-center justify-between">
+    <button onclick="document.querySelector('[data-tab=matchups]').click()" class="flex items-center gap-3 group cursor-pointer">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm text-slate-950 shadow-lg group-hover:scale-105 transition"
+           style="background:linear-gradient(135deg,#c8aa6e,#8b6914)">LoL</div>
+      <div class="text-left">
+        <h1 class="text-lg font-bold tracking-tight gold-bright group-hover:text-amber-300 transition">Matchup Guide</h1>
+        <p class="text-[11px] text-slate-500">Patch 26.24 · Click logo to go home</p>
+      </div>
+    </button>
+    <div class="flex flex-wrap gap-1.5 justify-center">
+      <button data-tab="matchups" class="tab-btn active px-3 py-1.5 rounded-lg text-sm border border-transparent">Matchups</button>
+      <button data-tab="aram" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-transparent text-slate-400 hover:text-slate-200">ARAM</button>
+      <button data-tab="tft" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-transparent text-slate-400 hover:text-slate-200">TFT</button>
+      <button data-tab="skins" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-transparent text-slate-400 hover:text-slate-200">Skins</button>
+      <button data-tab="fundamentals" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-transparent text-slate-400 hover:text-slate-200">Beginner Zone</button>
+      <button data-tab="tips" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-transparent text-slate-400 hover:text-slate-200">Rank Tips</button>
+      <button data-tab="about" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-transparent text-slate-400 hover:text-slate-200">About</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6">
+
+  <!-- MATCHUPS -->
+  <section id="tab-matchups">
+    <!-- Smart search -->
+    <div class="mb-4">
+      <label class="label mb-1.5 block">Search matchup <span class="text-slate-600 font-normal normal-case tracking-normal">(press / to focus)</span></label>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder='Try "Aatrox vs Darius" or just "Vladimir"...'
+                 class="search w-full bg-slate-900/80 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none transition"
+                 autocomplete="off"/>
+        </div>
+        <select id="laneFilter" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-3 text-sm">
+          <option value="">All lanes</option>
+          <option value="TOP">TOP</option>
+          <option value="MID">MID</option>
+          <option value="ADC">ADC</option>
+          <option value="JUNGLE">JUNGLE</option>
+          <option value="SUPPORT">SUPPORT</option>
+        </select>
+        <select id="diffFilter" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-3 text-sm">
+          <option value="">All difficulties</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+          <option value="Extreme">Extreme</option>
+        </select>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-1.5">Tip: type <span class="text-slate-400">Champion vs Opponent</span> for a direct matchup</p>
+    </div>
+
+    <div class="mb-4">
+      <p class="label mb-2">Quick select</p>
+      <div id="champPills" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto"></div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <p id="resultCount" class="text-sm text-slate-400">Loading...</p>
+      <div class="flex gap-2">
+        <button onclick="document.getElementById('searchInput').value=''; document.getElementById('searchInput').dispatchEvent(new Event('input'));" class="text-xs px-2 py-1 rounded border border-slate-700 text-slate-400 hover:text-slate-200">Clear</button>
+      </div>
+      <div class="flex gap-1.5 text-[11px] font-semibold">
+        <span class="px-2 py-0.5 rounded diff-easy">Easy</span>
+        <span class="px-2 py-0.5 rounded diff-medium">Medium</span>
+        <span class="px-2 py-0.5 rounded diff-hard">Hard</span>
+        <span class="px-2 py-0.5 rounded diff-extreme">Extreme</span>
+      </div>
+    </div>
+
+    <div id="results" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
+    <div id="empty" class="hidden text-center py-12">
+      <div class="inline-block p-6 rounded-2xl border border-slate-800 bg-slate-900/40">
+        <p class="text-slate-300 text-lg font-medium">Search a champion or type “Aatrox vs Darius”</p>
+        <p class="text-slate-500 text-sm mt-1">Click any card for advice + live build & runes on Lolalytics</p>
+      </div>
+    </div>
+    <div id="error" class="hidden text-center py-16 text-red-400">Failed to load data.</div>
+
+    <!-- Bottom content so the page is never empty -->
+    <div class="mt-10 pt-8 border-t border-slate-800">
+      <h3 class="font-bold text-lg gold mb-4">Popular matchups to try</h3>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+        <button onclick="document.getElementById('searchInput').value='Aatrox vs Darius'; document.getElementById('searchInput').dispatchEvent(new Event('input'));" class="text-left rounded-xl p-3 border border-slate-800 hover:border-amber-600/50 transition bg-slate-900/40">
+          <p class="text-sm font-semibold text-amber-300">Aatrox vs Darius</p>
+          <p class="text-xs text-slate-500">Top · Classic bruiser</p>
+        </button>
+        <button onclick="document.getElementById('searchInput').value='Vladimir vs Ahri'; document.getElementById('searchInput').dispatchEvent(new Event('input'));" class="text-left rounded-xl p-3 border border-slate-800 hover:border-sky-600/50 transition bg-slate-900/40">
+          <p class="text-sm font-semibold text-sky-300">Vladimir vs Ahri</p>
+          <p class="text-xs text-slate-500">Mid · Mage vs Mage</p>
+        </button>
+        <button onclick="document.getElementById('searchInput').value='Jinx vs Caitlyn'; document.getElementById('searchInput').dispatchEvent(new Event('input'));" class="text-left rounded-xl p-3 border border-slate-800 hover:border-rose-600/50 transition bg-slate-900/40">
+          <p class="text-sm font-semibold text-rose-300">Jinx vs Caitlyn</p>
+          <p class="text-xs text-slate-500">ADC · Range battle</p>
+        </button>
+        <button onclick="document.getElementById('searchInput').value='Thresh vs Nautilus'; document.getElementById('searchInput').dispatchEvent(new Event('input'));" class="text-left rounded-xl p-3 border border-slate-800 hover:border-emerald-600/50 transition bg-slate-900/40">
+          <p class="text-sm font-semibold text-emerald-300">Thresh vs Nautilus</p>
+          <p class="text-xs text-slate-500">Support · Hook battle</p>
+        </button>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-xl p-4 border border-slate-800 bg-gradient-to-br from-amber-950/20 to-transparent">
+          <p class="text-sm font-semibold text-amber-300 mb-1">How to use</p>
+          <p class="text-xs text-slate-400">Click any champion pill above, or type "Champion vs Champion" for exact matchup.</p>
+        </div>
+        <div class="rounded-xl p-4 border border-slate-800 bg-gradient-to-br from-sky-950/20 to-transparent">
+          <p class="text-sm font-semibold text-sky-300 mb-1">Difficulty colors</p>
+          <p class="text-xs text-slate-400">Green = easy, Yellow = medium, Orange = hard, Red = extreme. Play accordingly.</p>
+        </div>
+        <div class="rounded-xl p-4 border border-slate-800 bg-gradient-to-br from-emerald-950/20 to-transparent">
+          <p class="text-sm font-semibold text-emerald-300 mb-1">Beginner Zone</p>
+          <p class="text-xs text-slate-400">New to the game? Check the Beginner Zone tab for wave management and basics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tab-tips" class="hidden">
+    <div class="mb-6">
+      <h2 class="text-xl font-bold gold mb-1">Tips by Rank</h2>
+      <p class="text-sm text-slate-400">Habits that matter most at your level.</p>
+    </div>
+    <div id="rankTips" class="grid gap-4 md:grid-cols-2"></div>
+  </section>
+
+  <!-- ARAM -->
+  <section id="tab-aram" class="hidden">
+    <div class="mb-6">
+      <h2 class="text-xl font-bold gold mb-1">ARAM Guide</h2>
+      <p class="text-sm text-slate-400">Tips, strong picks and build directions for Howling Abyss.</p>
+    </div>
+    <div class="grid gap-4 lg:grid-cols-2 mb-6">
+      <div class="rounded-xl p-5 border border-slate-800" style="background:linear-gradient(135deg,#121826,#0f172a)">
+        <h3 class="font-bold text-base mb-3 gold">Core tips</h3>
+        <ul id="aramTips" class="space-y-2 text-sm text-slate-300"></ul>
+      </div>
+      <div class="rounded-xl p-5 border border-slate-800" style="background:linear-gradient(135deg,#121826,#0f172a)">
+        <h3 class="font-bold text-base mb-3 gold">Rules of the mode</h3>
+        <ul id="aramRules" class="space-y-2 text-sm text-slate-300"></ul>
+      </div>
+    </div>
+    <h3 class="font-bold text-base mb-3 gold">Strong picks</h3>
+    <div id="aramPicks" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 mb-6"></div>
+    <h3 class="font-bold text-base mb-3 gold">Build directions by role</h3>
+    <div id="aramBuilds" class="grid gap-3 md:grid-cols-2"></div>
+  </section>
+
+  <!-- TFT -->
+  <section id="tab-tft" class="hidden">
+    <div class="mb-6">
+      <h2 class="text-xl font-bold gold mb-1">TFT Guide</h2>
+      <p class="text-sm text-slate-400" id="tftMeta">Set meta comps & fundamentals</p>
+    </div>
+    <div class="grid gap-4 lg:grid-cols-2 mb-6">
+      <div class="rounded-xl p-5 border border-slate-800" style="background:linear-gradient(135deg,#121826,#0f172a)">
+        <h3 class="font-bold text-base mb-3 gold">Fundamentals</h3>
+        <ul id="tftTips" class="space-y-2 text-sm text-slate-300"></ul>
+      </div>
+      <div class="rounded-xl p-5 border border-slate-800" style="background:linear-gradient(135deg,#121826,#0f172a)">
+        <h3 class="font-bold text-base mb-3 gold">Item priority</h3>
+        <ul id="tftItems" class="space-y-2 text-sm text-slate-300"></ul>
+      </div>
+    </div>
+    <h3 class="font-bold text-base mb-3 gold">Meta comps (Set 19)</h3>
+    <div id="tftComps" class="grid gap-2 sm:grid-cols-2 mb-6"></div>
+    <div id="tftLinks" class="flex flex-wrap gap-2"></div>
+  </section>
+
+  <!-- SKINS -->
+  <section id="tab-skins" class="hidden">
+    <div class="mb-6">
+      <h2 class="text-xl font-bold gold mb-1">Champion Skins</h2>
+      <p class="text-sm text-slate-400">Official splash arts from Riot Data Dragon. Chromas are hidden (no unique splash). True rotatable 3D is not available via Riot's public API — splash gallery is the reliable option.</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-3 mb-5">
+      <input id="skinSearch" type="text" placeholder="Search champion..."
+             class="search flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none"/>
+      <select id="skinChamp" class="bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm min-w-[200px]">
+        <option value="">Select champion...</option>
+      </select>
+    </div>
+    <p id="skinStatus" class="text-sm text-slate-500 mb-4"></p>
+    <div id="skinGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <p class="text-xs text-slate-600 mt-8">Splash arts © Riot Games. For 3D model viewing try community tools linked under a skin when available.</p>
+  </section>
+
+  <!-- SKIN LIGHTBOX -->
+  <div id="skinLightbox" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modal-bg">
+    <div class="relative max-w-5xl w-full" onclick="event.stopPropagation()">
+      <button id="closeLightbox" class="absolute -top-10 right-0 text-white text-3xl leading-none">&times;</button>
+      <img id="lightboxImg" src="" alt="" class="w-full rounded-xl shadow-2xl max-h-[85vh] object-contain bg-black"/>
+      <p id="lightboxTitle" class="text-center text-sm text-slate-300 mt-3"></p>
+    </div>
+  </div>
+
+  <!-- FUNDAMENTALS -->
+  <section id="tab-fundamentals" class="hidden">
+    <div class="mb-6">
+      <h2 class="text-xl font-bold gold mb-1">Beginner Zone</h2>
+      <p class="text-sm text-slate-400">Simple explanations + visual diagrams for new players. The small houses are towers, the colored dots are minions. Read from top to bottom.</p>
+    </div>
+    <div class="flex flex-wrap gap-2 mb-6" id="guideNav"></div>
+    <div id="beginnerGuide" class="space-y-6 mb-10"></div>
+    <h3 class="font-bold text-lg gold mb-3">Glossary</h3>
+    <p class="text-sm text-slate-500 mb-4">Quick definitions.</p>
+    <div id="glossaryGrid" class="grid gap-3 sm:grid-cols-2"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="tab-about" class="hidden max-w-2xl">
+    <h2 class="text-xl font-bold gold mb-3">About</h2>
+    <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+      <p>Community matchup reference for League of Legends (Patch 26.24).</p>
+      <p>Runes use <strong class="text-slate-100">Stormraider's Surge</strong>. Builds reflect current items (no Goredrinker / Phase Rush).</p>
+      <p>Click any matchup card for full details, or use the search bar with “Champion vs Opponent”.</p>
+      <p>External stats: links open Lolalytics for live win rates and builds.</p>
+      <p class="text-slate-500 text-xs pt-4">Not affiliated with Riot Games.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-slate-800/70 mt-12 py-6 text-center text-xs text-slate-600">
+  <p>LoL Matchup Guide · Data from Data Dragon · Not affiliated with Riot Games</p>
+  <p class="mt-1">Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">/</kbd> to search · <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Esc</kbd> to close</p>
+</footer>
+
+<footer class="border-t border-slate-800/50 mt-14 py-6 text-center text-xs text-slate-600">
+  Patch 26.24 · Click a matchup for details · Educational use
+</footer>
+
+<!-- DETAIL MODAL -->
+<div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-bg">
+  <div class="modal w-full max-w-lg rounded-2xl p-5 sm:p-6 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-start justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3">
+        <img id="mIcon1" class="champ-icon-lg" alt=""/>
+        <div class="text-slate-500 font-medium">vs</div>
+        <img id="mIcon2" class="champ-icon-lg" alt=""/>
+      </div>
+      <button id="closeModal" class="text-slate-500 hover:text-white text-2xl leading-none px-1">&times;</button>
+    </div>
+
+    <h2 id="mTitle" class="text-xl font-bold mb-1"></h2>
+    <div class="flex items-center gap-2 mb-4">
+      <span id="mLane" class="lane-badge"></span>
+      <span id="mDiff" class="text-[11px] font-bold px-2.5 py-0.5 rounded"></span>
+      <span id="mWinrate" class="text-[11px] font-medium px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300"></span>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <p class="label mb-1.5">How to play</p>
+        <p id="mAdvice" class="text-sm text-slate-300 leading-relaxed"></p>
+      </div>
+      <div class="rounded-xl border border-amber-700/40 bg-amber-950/20 p-3.5">
+        <p class="text-sm font-semibold text-amber-300 mb-1">Build & Runes</p>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          For the most common / recommended runes, items and win rate for this exact matchup, open it on Lolalytics. 
+          The link below takes you directly to <strong>this matchup</strong> (not just the champion page).
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-800">
+      <a id="mLolalytics" href="#" target="_blank" rel="noopener"
+         class="link-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium">
+        Open this matchup on Lolalytics (build + runes) →
+      </a>
+      <a id="mLolalyticsOpp" href="#" target="_blank" rel="noopener"
+         class="link-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium">
+        Reverse matchup on Lolalytics →
+      </a>
+      <button id="mCopy" class="link-btn px-3 py-2 rounded-lg text-xs font-medium">Copy summary</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DDRAGON = 'https://ddragon.leagueoflegends.com/cdn/15.1.1/img/champion/';
+const ICON_MAP = {
+  "Nunu & Willump":"Nunu","Renata Glasc":"Renata","Bel'Veth":"Belveth","Cho'Gath":"Chogath",
+  "Dr. Mundo":"DrMundo","Jarvan IV":"JarvanIV","Kai'Sa":"Kaisa","Kha'Zix":"Khazix",
+  "Kog'Maw":"KogMaw","Lee Sin":"LeeSin","Master Yi":"MasterYi","Miss Fortune":"MissFortune",
+  "Rek'Sai":"RekSai","Tahm Kench":"TahmKench","Twisted Fate":"TwistedFate","Vel'Koz":"Velkoz",
+  "Xin Zhao":"XinZhao","Aurelion Sol":"AurelionSol","Wukong":"MonkeyKing","Monkey King":"MonkeyKing"
+};
+function icon(n){ const k=ICON_MAP[n]||n.replace(/[^a-zA-Z0-9]/g,''); return DDRAGON+k+'.png'; }
+function slug(n){ return (ICON_MAP[n]||n).toLowerCase().replace(/[^a-z0-9]/g,''); }
+
+const DDRAGON_VER = '16.24.1';
+let DATA = { matchups:[], rankTips:{} };
+let currentList = [];
+
+document.querySelectorAll('[data-tab]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['matchups','aram','tft','skins','tips','fundamentals','about'].forEach(t=>{
+      document.getElementById('tab-'+t).classList.toggle('hidden', t!==btn.dataset.tab);
+    });
+  });
+});
+
+async function load(){
+  try{
+    const res = await fetch('matchups.json');
+    DATA = await res.json();
+    if(Array.isArray(DATA)) DATA={matchups:DATA,rankTips:{}};
+    initUI(); initAram(); initTft(); initSkins(); initFundamentals();
+  }catch(e){
+    document.getElementById('resultCount').textContent='';
+    document.getElementById('error').classList.remove('hidden');
+  }
+}
+
+function initUI(){
+  const champs=[...new Set(DATA.matchups.map(m=>m.champion))].sort();
+  const pills=document.getElementById('champPills');
+  pills.innerHTML='';
+  champs.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='pill flex items-center gap-1.5 px-2 py-1 rounded-full text-xs text-slate-300';
+    b.innerHTML=`<img src="${icon(c)}" class="w-5 h-5 rounded" onerror="this.style.display='none'"/><span>${c}</span>`;
+    b.onclick=()=>{
+      document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('searchInput').value=c;
+      filter();
+    };
+    pills.appendChild(b);
+  });
+
+  document.getElementById('searchInput').addEventListener('input', filter);
+  document.getElementById('laneFilter').addEventListener('change', filter);
+  document.getElementById('diffFilter').addEventListener('change', filter);
+  document.getElementById('empty').classList.remove('hidden');
+  document.getElementById('resultCount').textContent='Search or select a champion';
+
+  // Rank tips
+  const box=document.getElementById('rankTips');
+  const colors={"Iron–Bronze":"#94a3b8","Silver–Gold":"#c8aa6e","Platinum–Emerald":"#34d399","Diamond+":"#60a5fa","Iron / Bronze":"#94a3b8","Silver / Gold":"#c8aa6e","Platinum / Emerald":"#34d399"};
+  box.innerHTML=Object.entries(DATA.rankTips||{}).map(([rank,list])=>`
+    <div class="rounded-xl p-5 border border-slate-800" style="background:linear-gradient(135deg,#121826,#0f172a)">
+      <h3 class="font-bold text-base mb-3" style="color:${colors[rank]||'#c8aa6e'}">${rank}</h3>
+      <ul class="space-y-2">${list.map(t=>`<li class="flex gap-2 text-sm text-slate-300"><span class="text-slate-600">▸</span><span>${t}</span></li>`).join('')}</ul>
+    </div>
+  `).join('');
+}
+
+function parseQuery(q){
+  // supports "Aatrox vs Darius", "Aatrox v Darius", "Aatrox - Darius"
+  const m = q.match(/^(.+?)\s+(?:vs\.?|v\.?|-)\s+(.+)$/i);
+  if(m) return { champ: m[1].trim(), opp: m[2].trim() };
+  return { champ: q, opp: null };
+}
+
+function filter(){
+  const raw=document.getElementById('searchInput').value.trim();
+  const lane=document.getElementById('laneFilter').value;
+  const diff=document.getElementById('diffFilter').value;
+  const { champ, opp } = parseQuery(raw.toLowerCase());
+  let list=DATA.matchups;
+
+  if(champ){
+    if(opp){
+      list=list.filter(m=>
+        m.champion.toLowerCase().includes(champ) && m.opponent.toLowerCase().includes(opp)
+      );
+    } else {
+      list=list.filter(m=>
+        m.champion.toLowerCase().includes(champ) || m.opponent.toLowerCase().includes(champ)
+      );
+      // prefer exact champion
+      const exact=list.filter(m=>m.champion.toLowerCase()===champ);
+      if(exact.length) list=exact;
+    }
+  }
+  if(lane) list=list.filter(m=>(m.lane||'').toUpperCase().includes(lane));
+  if(diff) list=list.filter(m=>m.difficulty===diff);
+
+  currentList=list;
+  render(list);
+}
+
+function diffClass(d){
+  if(d==='Easy')return'diff-easy';
+  if(d==='Extreme')return'diff-extreme';
+  if(d==='Hard')return'diff-hard';
+  return'diff-medium';
+}
+
+function render(list){
+  const container=document.getElementById('results');
+  const empty=document.getElementById('empty');
+  const count=document.getElementById('resultCount');
+  document.getElementById('error').classList.add('hidden');
+
+  if(!list.length){
+    container.innerHTML='';
+    empty.classList.remove('hidden');
+    count.textContent='0 matchups';
+    return;
+  }
+  empty.classList.add('hidden');
+  count.textContent=list.length+' matchup'+(list.length!==1?'s':'')+' · click for details';
+
+  const show=list.slice(0,80);
+  container.innerHTML=show.map((m,i)=>`
+    <article class="card rounded-xl p-4" data-idx="${i}">
+      <div class="flex items-start gap-3">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <img src="${icon(m.champion)}" class="champ-icon" onerror="this.style.opacity=.3" alt=""/>
+          <span class="text-slate-600 text-sm">vs</span>
+          <img src="${icon(m.opponent)}" class="champ-icon" onerror="this.style.opacity=.3" alt=""/>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="font-semibold text-[15px] leading-tight">
+            <span class="gold">${m.champion}</span>
+            <span class="text-slate-600 mx-1">vs</span>
+            <span>${m.opponent}</span>
+          </h3>
+          <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+            <span class="lane-badge">${m.lane||'—'}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded ${diffClass(m.difficulty)}">${m.difficulty}</span>
+            ${m.winrate ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${m.winrate}% WR</span>` : ''}
+          </div>
+          ${m.advice?`<p class="text-xs text-slate-400 mt-2 line-clamp-2">${m.advice}</p>`:''}
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  if(list.length>80){
+    container.innerHTML+=`<p class="col-span-full text-center text-slate-600 text-sm py-4">Showing 80 of ${list.length}</p>`;
+  }
+
+  container.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      const idx=+card.dataset.idx;
+      openModal(show[idx]);
+    });
+  });
+}
+
+
+function renderRunes(text){
+  if(!text || !text.trim()) return '<span class="text-slate-500 text-sm">—</span>';
+  const RUNE_CDN = (path) => `https://ddragon.leagueoflegends.com/cdn/img/${path}`;
+  const runeMap = {
+    'Conqueror': 'perk-images/Styles/Precision/Conqueror/Conqueror.png',
+    'Fleet Footwork': 'perk-images/Styles/Precision/FleetFootwork/FleetFootwork.png',
+    'Lethal Tempo': 'perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png',
+    'Press the Attack': 'perk-images/Styles/Precision/PressTheAttack/PressTheAttack.png',
+    'Electrocute': 'perk-images/Styles/Domination/Electrocute/Electrocute.png',
+    'Dark Harvest': 'perk-images/Styles/Domination/DarkHarvest/DarkHarvest.png',
+    'Hail of Blades': 'perk-images/Styles/Domination/HailOfBlades/HailOfBlades.png',
+    'Arcane Comet': 'perk-images/Styles/Sorcery/ArcaneComet/ArcaneComet.png',
+    'Phase Rush': 'perk-images/Styles/Sorcery/PhaseRush/PhaseRush.png',
+    "Stormraider's Surge": 'perk-images/Styles/Sorcery/PhaseRush/StormraidersSurgeRuneIcon2.png',
+    'Summon Aery': 'perk-images/Styles/Sorcery/SummonAery/SummonAery.png',
+    'Grasp of the Undying': 'perk-images/Styles/Resolve/GraspOfTheUndying/GraspOfTheUndying.png',
+    'Aftershock': 'perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png',
+    'Guardian': 'perk-images/Styles/Resolve/Guardian/Guardian.png',
+    'Precision': 'perk-images/Styles/7201_Precision.png',
+    'Domination': 'perk-images/Styles/7200_Domination.png',
+    'Sorcery': 'perk-images/Styles/7202_Sorcery.png',
+    'Resolve': 'perk-images/Styles/7204_Resolve.png',
+    'Inspiration': 'perk-images/Styles/7203_Inspiration.png',
+    'Flash': 'spell/SummonerFlash.png',
+    'Teleport': 'spell/SummonerTeleport.png',
+    'Ignite': 'spell/SummonerDot.png',
+    'Exhaust': 'spell/SummonerExhaust.png',
+    'Barrier': 'spell/SummonerBarrier.png',
+    'Heal': 'spell/SummonerHeal.png',
+    'Ghost': 'spell/SummonerHaste.png',
+    'Cleanse': 'spell/SummonerBoost.png',
+    'Smite': 'spell/SummonerSmite.png'
+  };
+  // Simple token split
+  const tokens = text.split(/(\s*\+\s*|\s*\|\s*|\s*,\s*)/);
+  return tokens.map(tok => {
+    const t = tok.trim();
+    if(!t) return '';
+    if(/^\+|\||,$/.test(t) || t === '+' || t === '|' || t === ','){
+      return `<span class="text-slate-600 text-xs self-center px-1">${t}</span>`;
+    }
+    let path = runeMap[t];
+    if(!path){
+      // fuzzy
+      for(const [name, p] of Object.entries(runeMap)){
+        if(t.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(t.toLowerCase())){
+          path = p; break;
+        }
+      }
+    }
+    if(path){
+      const isSpell = path.startsWith('spell/');
+      const src = isSpell 
+        ? `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/img/${path}`
+        : RUNE_CDN(path);
+      return `<span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/80 px-2 py-1 text-xs text-slate-200">
+        <img src="${src}" alt="" class="w-6 h-6 rounded" loading="lazy" onerror="this.style.display='none'"/>
+        <span>${t}</span>
+      </span>`;
+    }
+    return `<span class="inline-flex items-center rounded-lg border border-slate-800 bg-slate-900/50 px-2 py-1 text-xs text-slate-300">${t}</span>`;
+  }).join('');
+}
+
+function openModal(m){
+  document.getElementById('mIcon1').src=icon(m.champion);
+  document.getElementById('mIcon2').src=icon(m.opponent);
+  document.getElementById('mTitle').innerHTML=`<span class="gold">${m.champion}</span> <span class="text-slate-500">vs</span> ${m.opponent}`;
+  document.getElementById('mLane').textContent=m.lane||'—';
+  const diffEl=document.getElementById('mDiff');
+  diffEl.textContent=m.difficulty||'—';
+  diffEl.className='text-[11px] font-bold px-2.5 py-0.5 rounded '+diffClass(m.difficulty);
+  const wrEl = document.getElementById('mWinrate');
+  if(wrEl) wrEl.textContent = m.winrate ? m.winrate + '% WR' : '—';
+  document.getElementById('mAdvice').textContent=m.advice||'—';
+
+  const role = (m.lane||'mid').toLowerCase();
+  const laneMap = {'top':'top','mid':'middle','adc':'bottom','jungle':'jungle','support':'support'};
+  const l = laneMap[role] || 'middle';
+  document.getElementById('mLolalytics').href=`https://lolalytics.com/lol/${slug(m.champion)}/vs/${slug(m.opponent)}/build/?lane=${l}&vslane=${l}`;
+  document.getElementById('mLolalyticsOpp').href=`https://lolalytics.com/lol/${slug(m.opponent)}/vs/${slug(m.champion)}/build/?lane=${l}&vslane=${l}`;
+
+  document.getElementById('mCopy').onclick=()=>{
+    const text=`${m.champion} vs ${m.opponent} (${m.lane})\nDifficulty: ${m.difficulty}\nWinrate: ${m.winrate||'?'}%\n\nHow to play:\n${m.advice}\n\nFull build & runes: see Lolalytics link`;
+    navigator.clipboard.writeText(text).then(()=>{
+      const btn=document.getElementById('mCopy');
+      btn.textContent='Copied!';
+      setTimeout(()=>btn.textContent='Copy summary',1500);
+    });
+  };
+
+  const modal=document.getElementById('modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+document.getElementById('closeModal').onclick=closeModal;
+document.getElementById('modal').onclick=closeModal;
+function closeModal(){
+  const modal=document.getElementById('modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+function initAram(){
+  const a = DATA.aram || {};
+  const tips = document.getElementById('aramTips');
+  const rules = document.getElementById('aramRules');
+  const picks = document.getElementById('aramPicks');
+  const builds = document.getElementById('aramBuilds');
+  if(!tips) return;
+  tips.innerHTML = (a.tips||[]).map(t=>`<li class="flex gap-2"><span class="text-slate-600">▸</span><span>${t}</span></li>`).join('');
+  rules.innerHTML = (a.generalRules||[]).map(t=>`<li class="flex gap-2"><span class="text-slate-600">▸</span><span>${t}</span></li>`).join('');
+  picks.innerHTML = (a.strongPicks||[]).map(p=>`
+    <div class="rounded-lg border border-slate-800 p-3 flex items-start gap-3" style="background:#0c111c">
+      <img src="${icon(p.name)}" class="w-10 h-10 rounded-lg border border-slate-700" onerror="this.style.opacity=.3" alt=""/>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-sm">${p.name}</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded diff-easy">${p.tier}</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">${p.why}</p>
+      </div>
+    </div>`).join('');
+  builds.innerHTML = (a.buildTips||[]).map(b=>`
+    <div class="rounded-lg border border-slate-800 p-4" style="background:#0c111c">
+      <p class="font-semibold text-sm gold mb-1">${b.role}</p>
+      <p class="text-xs text-slate-500 mb-1">Runes: <span class="text-slate-300">${b.runes}</span></p>
+      <p class="text-sm text-emerald-400/90">${b.items}</p>
+    </div>`).join('');
+}
+
+function initTft(){
+  const t = DATA.tft || {};
+  const meta = document.getElementById('tftMeta');
+  if(meta) meta.textContent = `${t.set||'Set'} · Patch ${t.patch||''} · fundamentals & meta comps`;
+  const tips = document.getElementById('tftTips');
+  const items = document.getElementById('tftItems');
+  const comps = document.getElementById('tftComps');
+  const links = document.getElementById('tftLinks');
+  if(!tips) return;
+  tips.innerHTML = (t.tips||[]).map(x=>`<li class="flex gap-2"><span class="text-slate-600">▸</span><span>${x}</span></li>`).join('');
+  items.innerHTML = (t.itemPriority||[]).map(x=>`<li class="flex gap-2"><span class="text-slate-600">▸</span><span>${x}</span></li>`).join('');
+  const tierColor = {S:'#34d399',A:'#c8aa6e',B:'#94a3b8'};
+  comps.innerHTML = (t.comps||[]).map(c=>`
+    <div class="rounded-lg border border-slate-800 p-3" style="background:#0c111c">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <span class="font-semibold text-sm">${c.name}</span>
+        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="color:${tierColor[c.tier]||'#c8aa6e'};border:1px solid currentColor">${c.tier}</span>
+      </div>
+      <p class="text-xs text-slate-500">${c.style} · avg ${c.avg}</p>
+      <p class="text-xs text-slate-400 mt-1">${c.note}</p>
+    </div>`).join('');
+  links.innerHTML = (t.links||[]).map(l=>`
+    <a href="${l.url}" target="_blank" rel="noopener" class="link-btn px-3 py-2 rounded-lg text-xs font-medium">${l.label} →</a>
+  `).join('');
+}
+
+
+const SKIN_SPLASH = (key, num) => `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${key}_${num}.jpg`;
+const SKIN_LOADING = (key, num) => `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${key}_${num}.jpg`;
+
+// id -> key for ddragon (e.g. Aatrox, MonkeyKing)
+let CHAMP_KEYS = {};
+
+async function initSkins(){
+  try {
+    const res = await fetch(`https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/data/en_US/champion.json`);
+    const data = await res.json();
+    const list = Object.values(data.data).sort((a,b)=>a.name.localeCompare(b.name));
+    CHAMP_KEYS = {};
+    const sel = document.getElementById('skinChamp');
+    list.forEach(c => {
+      CHAMP_KEYS[c.name] = c.id;
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+    document.getElementById('skinSearch').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      [...sel.options].forEach((o,i) => {
+        if(i===0) return;
+        o.hidden = q && !o.textContent.toLowerCase().includes(q);
+      });
+    });
+    sel.addEventListener('change', () => {
+      if(sel.value) loadSkins(sel.value, sel.options[sel.selectedIndex].textContent);
+    });
+
+    // Auto-load a popular champion so the page isn't empty
+    const preferred = ['Vladimir','Ahri','Yasuo','Jinx','Thresh'];
+    let loaded = false;
+    for (const name of preferred) {
+      const opt = [...sel.options].find(o => o.textContent === name);
+      if (opt) {
+        sel.value = opt.value;
+        loadSkins(opt.value, name);
+        loaded = true;
+        break;
+      }
+    }
+    if (!loaded && sel.options.length > 1) {
+      sel.selectedIndex = 1;
+      loadSkins(sel.value, sel.options[1].textContent);
+    }
+  } catch(e) {
+    document.getElementById('skinStatus').textContent = 'Could not load champion list from Data Dragon.';
+  }
+}
+
+async function loadSkins(champId, champName){
+  const status = document.getElementById('skinStatus');
+  const grid = document.getElementById('skinGrid');
+  status.textContent = 'Loading skins...';
+  grid.innerHTML = '';
+  try {
+    const res = await fetch(`https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/data/en_US/champion/${champId}.json`);
+    const data = await res.json();
+    const champ = data.data[champId];
+    // Only skip skins whose name explicitly contains "chroma"
+    const skins = (champ.skins || []).filter(s => {
+      const name = (s.name || '').toLowerCase();
+      return !name.includes('chroma');
+    });
+    status.textContent = `${champName} · ${skins.length} skins`;
+    grid.innerHTML = skins.map(s => {
+      const num = s.num;
+      const name = s.name === 'default' ? `${champName} (default)` : s.name;
+      const splash = SKIN_SPLASH(champId, num);
+      return `
+        <button class="skin-card group text-left rounded-xl overflow-hidden border border-slate-800 hover:border-amber-600/50 transition"
+                data-splash="${splash}" data-title="${name.replace(/"/g,'&quot;')}">
+          <div class="aspect-[16/9] bg-slate-900 overflow-hidden">
+            <img src="${splash}" alt="${name}" loading="lazy"
+                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                 onerror="this.closest('.skin-card').style.display='none'"/>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2">
+            <span class="text-sm font-medium text-slate-200 truncate">${name}</span>
+            <span class="text-[10px] text-slate-500 shrink-0">#${num}</span>
+          </div>
+        </button>`;
+    }).join('');
+
+    grid.querySelectorAll('.skin-card').forEach(card => {
+      card.addEventListener('click', () => openLightbox(card.dataset.splash, card.dataset.title));
+    });
+  } catch(e) {
+    status.textContent = 'Failed to load skins for this champion.';
+    console.error(e);
+  }
+}
+
+function openLightbox(src, title){
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxTitle').textContent = title;
+  const lb = document.getElementById('skinLightbox');
+  lb.classList.remove('hidden');
+  lb.classList.add('flex');
+}
+function closeLightbox(){
+  const lb = document.getElementById('skinLightbox');
+  lb.classList.add('hidden');
+  lb.classList.remove('flex');
+}
+document.getElementById('closeLightbox')?.addEventListener('click', closeLightbox);
+document.getElementById('skinLightbox')?.addEventListener('click', closeLightbox);
+
+const ITEM_CDN = (id) => `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VER}/img/item/${id}.png`;
+
+function renderItems(text){
+  if(!text || !text.trim()) return '<span class="text-slate-500 text-sm">—</span>';
+  const map = (DATA && DATA.itemIds) || {};
+  // split by arrows and commas / slashes while keeping tokens
+  const parts = text.split(/(\s*[→>\/,|]\s*)/);
+  return parts.map(part => {
+    const t = part.trim();
+    if(!t) return '';
+    if(/^[→>\/,|]+$/.test(t) || t === '→' || t === '/' || t === ',' || t === '|') {
+      return `<span class="text-slate-600 text-xs self-center px-0.5">${part.trim()}</span>`;
+    }
+    // try full match, then strip trailing notes
+    let id = map[t];
+    if(!id){
+      // try without vs notes: "Death's Dance vs AD" -> Death's Dance
+      const base = t.split(/\s+vs\s+/i)[0].trim();
+      id = map[base];
+      if(!id){
+        for(const [name, iid] of Object.entries(map)){
+          if(base.toLowerCase() === name.toLowerCase() || t.toLowerCase().startsWith(name.toLowerCase())){
+            id = iid; break;
+          }
+        }
+      }
+    }
+    if(id){
+      return `<span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/80 px-2 py-1 text-xs text-slate-200">
+        <img src="${ITEM_CDN(id)}" alt="" class="w-6 h-6 rounded" loading="lazy" onerror="this.style.display='none'"/>
+        <span>${t}</span>
+      </span>`;
+    }
+    return `<span class="inline-flex items-center rounded-lg border border-slate-800 bg-slate-900/50 px-2 py-1 text-xs text-slate-300">${t}</span>`;
+  }).join('');
+}
+
+function diagramHTML(type){
+  function minis(cls, count){
+    return Array.from({length: count}, () => `<div class="mini ${cls}" title="${cls.includes('b') ? 'Your minions' : 'Enemy minions'}"></div>`).join('');
+  }
+  const legend = `
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500 mt-2 mb-1">
+      <span class="flex items-center gap-1"><span class="tower blue" style="width:18px;height:18px;font-size:11px;line-height:18px">⌂</span> Your tower</span>
+      <span class="flex items-center gap-1"><span class="tower red" style="width:18px;height:18px;font-size:11px;line-height:18px">⌂</span> Enemy tower</span>
+      <span class="flex items-center gap-1"><span class="mini b"></span> Your minions</span>
+      <span class="flex items-center gap-1"><span class="mini r"></span> Enemy minions</span>
+    </div>`;
+  if(type==='freeze') return `
+    <div class="lane-diagram">
+      <div class="lane-title">FREEZE — wave stays near your tower</div>
+      ${legend}
+      <div class="lane-row">
+        <div class="tower blue" title="Your tower">⌂</div>
+        <div class="minis" title="Your small wave">${minis('b', 3)}</div>
+        <div class="minis" title="Enemy wave held here">${minis('r', 6)}</div>
+        <div style="flex:1"></div>
+        <div class="tower red" title="Enemy tower">⌂</div>
+      </div>
+      <p class="lane-label">Only last-hit (don’t push). Enemy has to walk far from their tower → easier for your jungler to gank them.</p>
+    </div>`;
+  if(type==='slowpush') return `
+    <div class="lane-diagram">
+      <div class="lane-title">SLOW PUSH — build a big wave then crash</div>
+      ${legend}
+      <div class="lane-row">
+        <div class="tower blue" title="Your tower">⌂</div>
+        <div class="minis">${minis('b big', 10)}</div>
+        <div class="minis">${minis('r', 3)}</div>
+        <div class="tower red" title="Enemy tower">⌂</div>
+      </div>
+      <p class="lane-label">Kill the caster minions, leave the melees. Your wave gets bigger. Then crash it under their tower so you can recall, take a plate, or roam.</p>
+    </div>`;
+  if(type==='crash') return `
+    <div class="lane-diagram">
+      <div class="lane-title">FAST PUSH / CRASH — clear and leave</div>
+      ${legend}
+      <div class="lane-row">
+        <div class="tower blue" title="Your tower">⌂</div>
+        <div style="flex:1;text-align:center;font-size:11px;color:#64748b">you roam / base</div>
+        <div class="minis">${minis('b', 7)}</div>
+        <div class="tower red" title="Enemy tower">⌂</div>
+      </div>
+      <p class="lane-label">You clear the wave fast so it dies under their tower. While they farm under tower, you can recall, roam, or take a plate.</p>
+    </div>`;
+  if(type==='recall') return `
+    <div class="lane-diagram">
+      <div class="lane-title">RECALL TIMING</div>
+      <div class="grid gap-2 sm:grid-cols-2 text-xs">
+        <div class="rounded-lg border border-emerald-800/50 p-2 bg-emerald-950/30">
+          <p class="text-emerald-400 font-semibold mb-1">Good</p>
+          <p class="text-slate-400">Wave crashed under enemy tower → you recall with full gold and HP</p>
+        </div>
+        <div class="rounded-lg border border-red-800/50 p-2 bg-red-950/30">
+          <p class="text-red-400 font-semibold mb-1">Bad</p>
+          <p class="text-slate-400">Huge wave dies under your tower while you base → free gold to them</p>
+        </div>
+      </div>
+    </div>`;
+  return '';
+}
+
+function initFundamentals(){
+  const guide = document.getElementById('beginnerGuide');
+  const nav = document.getElementById('guideNav');
+  const g = document.getElementById('glossaryGrid');
+  const lessons = DATA.beginnerGuide || [];
+  if(nav){
+    nav.innerHTML = lessons.map(l =>
+      `<a href="#guide-${l.id}" class="link-btn px-2.5 py-1 rounded-lg text-xs">${l.icon||''} ${l.title.replace(/^\d+\.\s*/,'')}</a>`
+    ).join('');
+  }
+  if(guide){
+    guide.innerHTML = lessons.map(l => {
+      const diagrams = (l.diagrams||[]).map(diagramHTML).join('');
+      return `<article class="guide-card" id="guide-${l.id}">
+        <h3 class="gold">${l.icon||''} ${l.title}</h3>
+        ${diagrams}
+        <ul class="space-y-2 mt-2">${(l.points||[]).map(p=>`<li class="flex gap-2 text-sm text-slate-300"><span class="text-slate-600 shrink-0">▸</span><span>${p}</span></li>`).join('')}</ul>
+      </article>`;
+    }).join('');
+  }
+  if(g && DATA.glossary){
+    g.innerHTML = DATA.glossary.map(x => `
+      <div class="rounded-xl border border-slate-800 p-4" style="background:linear-gradient(135deg,#121826,#0f172a)">
+        <h3 class="font-bold text-sm gold mb-1.5">${x.term}</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">${x.def}</p>
+      </div>
+    `).join('');
+  }
+}
+
+load();
+
+// Press / to focus search
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    e.preventDefault();
+    document.getElementById('searchInput')?.focus();
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('modal')?.classList.add('hidden');
+    document.getElementById('skinLightbox')?.classList.add('hidden');
+  }
+});
+</script>
+</body>
+</html>
