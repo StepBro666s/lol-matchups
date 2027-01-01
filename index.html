@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoL Matchup Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .diff-easy { background: #166534; color: #bbf7d0; }
+    .diff-medium { background: #854d0e; color: #fef08a; }
+    .diff-hard { background: #991b1b; color: #fecaca; }
+    .diff-extreme { background: #7f1d1d; color: #fecaca; }
+    .card { transition: all 0.15s ease; }
+    .card:hover { transform: translateY(-2px); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row gap-4 items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-amber-400">LoL Matchup Guide</h1>
+        <p class="text-sm text-slate-400">Patch 26.24 • Updated runes & builds</p>
+      </div>
+      <div class="flex flex-wrap gap-3 w-full sm:w-auto">
+        <input id="searchChamp" type="text" placeholder="Search champion (e.g. Vladimir)..." 
+               class="flex-1 sm:w-64 bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+        <select id="laneFilter" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="">All lanes</option>
+          <option value="TOP">TOP</option>
+          <option value="MID">MID</option>
+          <option value="ADC">ADC</option>
+          <option value="JUNGLE">JUNGLE</option>
+          <option value="SUPPORT">SUPPORT</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <div class="mb-6">
+      <p class="text-sm text-slate-400 mb-2">Quick select champion:</p>
+      <div id="champPills" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto"></div>
+    </div>
+
+    <div class="flex items-center justify-between mb-4">
+      <p id="resultCount" class="text-sm text-slate-400">Loading data...</p>
+      <div class="flex gap-2 text-xs">
+        <span class="px-2 py-1 rounded diff-easy">Easy</span>
+        <span class="px-2 py-1 rounded diff-medium">Medium</span>
+        <span class="px-2 py-1 rounded diff-hard">Hard</span>
+        <span class="px-2 py-1 rounded diff-extreme">Extreme</span>
+      </div>
+    </div>
+
+    <div id="results" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+
+    <div id="empty" class="hidden text-center py-20 text-slate-500">
+      <p class="text-lg">Select a champion above or type a name in the search bar</p>
+    </div>
+
+    <div id="error" class="hidden text-center py-20 text-red-400">
+      <p class="text-lg">Failed to load data. Make sure matchups.json is in the same folder.</p>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-800 mt-12 py-6 text-center text-sm text-slate-500">
+    Data for patch 26.24 • Stormraider's Surge instead of Phase Rush • no Goredrinker
+  </footer>
+
+  <script>
+    let MATCHUPS = [];
+
+    async function loadData() {
+      try {
+        const res = await fetch('matchups.json');
+        if (!res.ok) throw new Error('Failed to fetch');
+        MATCHUPS = await res.json();
+        init();
+      } catch (e) {
+        document.getElementById('resultCount').textContent = '';
+        document.getElementById('error').classList.remove('hidden');
+        console.error(e);
+      }
+    }
+
+    function init() {
+      const allChamps = [...new Set(MATCHUPS.map(m => m.champion))].sort();
+      const pills = document.getElementById('champPills');
+      pills.innerHTML = '';
+
+      allChamps.forEach(c => {
+        const btn = document.createElement('button');
+        btn.textContent = c;
+        btn.className = 'px-3 py-1 text-xs rounded-full bg-slate-800 hover:bg-amber-600/30 border border-slate-700 hover:border-amber-500 transition';
+        btn.onclick = () => {
+          document.getElementById('searchChamp').value = c;
+          filter();
+        };
+        pills.appendChild(btn);
+      });
+
+      document.getElementById('searchChamp').addEventListener('input', filter);
+      document.getElementById('laneFilter').addEventListener('change', filter);
+      document.getElementById('empty').classList.remove('hidden');
+      document.getElementById('resultCount').textContent = 'Select a champion to start';
+    }
+
+    function getDiffClass(diff) {
+      if (!diff) return 'diff-medium';
+      const d = diff.toLowerCase();
+      if (d.includes('easy') || d.includes('lehk') || d.includes('výhoda') || d.includes('win') || d.includes('favorable')) return 'diff-easy';
+      if (d.includes('extreme') || d.includes('velmi') || d.includes('hard+') || d.includes('counter') || d.includes('unplayable')) return 'diff-extreme';
+      if (d.includes('hard') || d.includes('těžk') || d.includes('lose') || d.includes('prohra') || d.includes('difficult')) return 'diff-hard';
+      return 'diff-medium';
+    }
+
+    function filter() {
+      const q = document.getElementById('searchChamp').value.trim().toLowerCase();
+      const lane = document.getElementById('laneFilter').value;
+
+      let filtered = MATCHUPS;
+
+      if (q) {
+        filtered = filtered.filter(m => 
+          m.champion.toLowerCase().includes(q) || 
+          m.opponent.toLowerCase().includes(q)
+        );
+      }
+      if (lane) {
+        filtered = filtered.filter(m => m.lane && m.lane.toUpperCase().includes(lane));
+      }
+
+      if (q) {
+        const exact = filtered.filter(m => m.champion.toLowerCase() === q);
+        if (exact.length > 0) filtered = exact;
+      }
+
+      render(filtered);
+    }
+
+    function render(list) {
+      const container = document.getElementById('results');
+      const empty = document.getElementById('empty');
+      const count = document.getElementById('resultCount');
+      const error = document.getElementById('error');
+      error.classList.add('hidden');
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        count.textContent = '0 matchups';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      count.textContent = list.length + ' matchups';
+
+      const show = list.slice(0, 120);
+
+      container.innerHTML = show.map(m => `
+        <div class="card bg-slate-900 border border-slate-800 rounded-xl p-4 hover:border-slate-600">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <h3 class="font-semibold text-lg">
+                <span class="text-amber-400">${m.champion}</span>
+                <span class="text-slate-500 mx-1">vs</span>
+                <span class="text-white">${m.opponent}</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">${m.lane || '—'}</p>
+            </div>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full whitespace-nowrap ${getDiffClass(m.difficulty)}">
+              ${m.difficulty || '—'}
+            </span>
+          </div>
+
+          ${m.advice ? `<p class="text-sm text-slate-300 mb-3 leading-relaxed">${m.advice}</p>` : ''}
+
+          <div class="space-y-2 text-sm">
+            ${m.runes ? `
+              <div class="flex gap-2">
+                <span class="text-slate-500 shrink-0 w-20">Runes</span>
+                <span class="text-slate-200">${m.runes}</span>
+              </div>` : ''}
+            ${m.core_build ? `
+              <div class="flex gap-2">
+                <span class="text-slate-500 shrink-0 w-20">Build</span>
+                <span class="text-emerald-300/90">${m.core_build}</span>
+              </div>` : ''}
+            ${m.situational ? `
+              <div class="flex gap-2">
+                <span class="text-slate-500 shrink-0 w-20">Situational</span>
+                <span class="text-slate-400">${m.situational}</span>
+              </div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      if (list.length > 120) {
+        container.innerHTML += `<p class="col-span-full text-center text-slate-500 text-sm py-4">Showing 120 of ${list.length} — refine your filter</p>`;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
